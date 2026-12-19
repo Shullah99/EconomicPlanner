@@ -28,8 +28,13 @@ def startup_capital(buildout_costs, fixed_monthly, months_of_runway=6):
     total = buildout_costs + runway_costs
 
     return {"buildout": buildout_costs,
-            "runway costs" :runway_costs, 
+            "runway_costs" :runway_costs, 
             "total": total}
+
+def payback_months(total_startup_capital, monthly_profit):
+    if monthly_profit <= 0:
+        raise ValueError("Monthly profit must be greater than zero")
+    return total_startup_capital / monthly_profit
 
 if __name__ == "__main__":
     print(break_even_units(3000, 500, 200))
@@ -41,3 +46,5 @@ if __name__ == "__main__":
     print(monthly_payroll(roles, 0.15, 16.90))
 
     print(startup_capital(10000, 3000, 6))
+
+    print(payback_months(28000, 2000))
