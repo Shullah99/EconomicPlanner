@@ -95,6 +95,34 @@ def capacity_check(break_even_units_per_month, max_units_per_month):
         "capacity_gap": capacity_gap
     }
 
+
+def five_year_projection(year1_units_per_month, growth_rate, margin, fixed_monthly, max_units_per_month):
+    #sales grow by the growth rate each year but cannot exceed capacity of the business
+    #fixed costs are also assummed to remain the same, i.e. inflationn or added staff
+    results = []
+    annual_capacity = max_units_per_month * 12
+    year1_units = year1_units_per_month * 12
+
+
+    for year in range(1, 6):
+        #assuming no limits on capacity, this would be how much the business would produce
+        #given it's growth rate
+        units_before_cap = year1_units * (1 + growth_rate)**(year - 1)
+
+        #units accounts for growth after capacity and it takes the smaller of the two
+        #i.e. if the growth units is smaller than the business capacity, there is still room for growth and vice versa
+        units = min(units_before_cap, annual_capacity)
+
+        profit = (units * margin) - (fixed_monthly * 12)
+
+        results.append({"year": year,
+                        "units": units, 
+                        "profit": profit
+                        })
+
+    return results
+
+
 if __name__ == "__main__":
     print(break_even_units(3000, 500, 200))
 
@@ -109,3 +137,14 @@ if __name__ == "__main__":
     print(payback_months(28000, 2000))
 
     print(monthly_profit(50, 100, 20, 3000))
+
+    print(owner_hourly_earnings(4000, 40))
+
+    print(cost_per_added_hire(20, 40, 0.15, 500))
+    print(cost_per_added_hire(18, 20, 0.15, 250))
+
+    print(capacity_check(37.5, 60))
+    print(capacity_check(37.5, 30))
+
+    for row in five_year_projection(50, 0.10, 80, 3000, 100):
+        print(row)
