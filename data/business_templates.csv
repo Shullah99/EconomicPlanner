@@ -1,0 +1,9 @@
+template_id,industry,business_type,unit_name,item_kind,item_name,low,base,high,source,last_verified,status
+
+delivery_van,transportation,Local delivery,delivery,startup,Van purchase or lease deposit,4000,8000,15000,,,placeholder
+delivery_van,transportation,Local delivery,delivery,startup,Permits and licenses,200,500,1000,,,placeholder
+delivery_van,transportation,Local delivery,delivery,fixed_monthly,Insurance,300,500,800,,,placeholder
+delivery_van,transportation,Local delivery,delivery,fixed_monthly,Phone and software,50,100,200,,,placeholder
+delivery_van,transportation,Local delivery,delivery,variable_per_unit,Fuel and wear per delivery,4,6,9,,,placeholder
+delivery_van,transportation,Local delivery,delivery,price_per_unit,Price per delivery,15,20,30,,,placeholder
+delivery_van,transportation,Local delivery,delivery,max_units_per_month,Deliveries the van can do,250,350,450,,,placeholder

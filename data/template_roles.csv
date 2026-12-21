@@ -1,0 +1,2 @@
+template_id,name,hourly_wage,hours_per_week,headcount,burden_rate,source,last_verified,status
+delivery_van,Driver,20,30,1,0.12,,,placeholder

@@ -90,7 +90,7 @@ def capacity_check(break_even_units_per_month, max_units_per_month):
 
 
     return {
-        "utilization": capacity_utilization,
+        "capacity_utilization": capacity_utilization,
         "feasible": feasible,
         "capacity_gap": capacity_gap
     }
