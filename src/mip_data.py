@@ -18,6 +18,9 @@ def load_template(template_id, case="base"):
     roles_df = pd.read_csv("data/template_roles.csv")
     roles = roles_df[roles_df["template_id"] == template_id].to_dict("records")
 
+    items = rows[["item_name", "item_kind", case, "source", "last_verified", "status"]]
+    items = items.rename(columns={case: "value"})
+
     return {
         "buildout_costs": buildout_costs,
         "fixed_monthly_other": fixed_monthly_other,
@@ -25,8 +28,15 @@ def load_template(template_id, case="base"):
         "price_per_unit": price_per_unit,
         "variable_cost_per_unit": variable_cost_per_unit,
         "max_units_per_month": max_units_per_month,
-        "roles": roles
+        "roles": roles,
+        "items": items
     }
+
+
+def list_templates():
+    df = pd.read_csv("data/business_templates.csv")
+    #one row per business, not per cost line
+    return df[["template_id", "industry", "business_type"]].drop_duplicates() 
 
 
 if __name__ == "__main__":
@@ -47,3 +57,5 @@ if __name__ == "__main__":
     print(p)
     print(payroll, fixed_total, be_month)
     print(capacity_check(be_month, p["max_units_per_month"]))
+
+    print(list_templates())
