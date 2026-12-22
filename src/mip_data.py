@@ -39,3 +39,11 @@ if __name__ == "__main__":
     print(t)
     print(payroll, fixed_total, be_month)
     print(capacity_check(be_month, t["max_units_per_month"]))
+
+    p = load_template("it_support")
+    payroll = monthly_payroll(p["roles"], 0.12, 16.90)
+    fixed_total = p["fixed_monthly_other"] + payroll
+    be_month, be_year = break_even_units(fixed_total, p["price_per_unit"], p["variable_cost_per_unit"])
+    print(p)
+    print(payroll, fixed_total, be_month)
+    print(capacity_check(be_month, p["max_units_per_month"]))
