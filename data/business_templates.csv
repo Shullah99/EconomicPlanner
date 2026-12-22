@@ -1,9 +1,19 @@
 template_id,industry,business_type,unit_name,item_kind,item_name,low,base,high,source,last_verified,status
 
-delivery_van,transportation,Local delivery,delivery,startup,Van purchase or lease deposit,4000,8000,15000,,,placeholder
-delivery_van,transportation,Local delivery,delivery,startup,Permits and licenses,200,500,1000,,,placeholder
-delivery_van,transportation,Local delivery,delivery,fixed_monthly,Insurance,300,500,800,,,placeholder
+delivery_van,transportation,Local delivery,delivery,startup,Used cargo van (purchase),10000,20000,28000,CarGurus avg used ProMaster $28278; KBB 2017 ProMaster $12000-$17500; TrueCar 2017 Transit from $6999,2026-12-21,estimate
+delivery_van,transportation,Local delivery,delivery,startup,Fairfield home occupation permit,235,235,235,City of Fairfield fee schedule,2026-12-21,sourced
+delivery_van,transportation,Local delivery,delivery,startup,Motor carrier permit and CA number,100,200,400,,,placeholder
+delivery_van,transportation,Local delivery,delivery,fixed_monthly,Commercial auto insurance,154,250,450,Insureon 2026 CA avg $154/mo; cargo van delivery $200-$300/mo; published averages not quotes,2026-12-21,estimate
 delivery_van,transportation,Local delivery,delivery,fixed_monthly,Phone and software,50,100,200,,,placeholder
-delivery_van,transportation,Local delivery,delivery,variable_per_unit,Fuel and wear per delivery,4,6,9,,,placeholder
+delivery_van,transportation,Local delivery,delivery,variable_per_unit,Fuel and wear per delivery,3.80,6.08,9.12,IRS 76 cents/mile (Jul 2026) x assumed 5/8/12 miles per delivery; conservative,2026-12-21,estimate
 delivery_van,transportation,Local delivery,delivery,price_per_unit,Price per delivery,15,20,30,,,placeholder
-delivery_van,transportation,Local delivery,delivery,max_units_per_month,Deliveries the van can do,250,350,450,,,placeholder
+delivery_van,transportation,Local delivery,delivery,max_units_per_month,Deliveries per month,260,350,455,Assumed 130 driver hours x 2 to 3.5 deliveries per hour,2026-12-21,estimate
+
+it_support,tech,Managed IT support,user-month,startup,Laptop and tools,1500,2500,4000,,,placeholder
+it_support,tech,Managed IT support,user-month,startup,Fairfield home occupation permit,235,235,235,City of Fairfield fee schedule,2026-12-21,sourced
+it_support,tech,Managed IT support,user-month,fixed_monthly,RMM and PSA platform (1 technician),149,179,250,Atera published plans $149-$179; high assumed,2026-12-21,estimate
+it_support,tech,Managed IT support,user-month,fixed_monthly,Liability and cyber insurance,100,200,400,,,placeholder
+it_support,tech,Managed IT support,user-month,fixed_monthly,Phone and software,50,100,200,,,placeholder
+it_support,tech,Managed IT support,user-month,variable_per_unit,Security and backup tools per user,8,15,25,NinjaOne RMM $1.50-$3.75 per endpoint; assumed 2 endpoints per user plus security and backup,2026-12-21,estimate
+it_support,tech,Managed IT support,user-month,price_per_unit,Price per user per month,110,145,185,2026 survey of 412 MSPs: avg $145; range $110-$185,2026-12-21,sourced
+it_support,tech,Managed IT support,user-month,max_units_per_month,Users one technician can support,60,100,140,About 217 endpoints per technician in a vendor study; assumed 2 endpoints per user; lower for a solo owner who also sells,2026-12-21,estimate
