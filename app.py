@@ -18,6 +18,8 @@ def format_money(value):
 
 #title
 st.title("Solano County Economic Scenario Planner")
+st.page_link("pages/MIP.py", label="Plan a business in MIP")
+
 
 #load in multipliers and convert the sector name column in a list
 multiplier_df = load_multipliers()

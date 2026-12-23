@@ -38,7 +38,7 @@ def startup_capital(buildout_costs, fixed_monthly, months_of_runway=6):
     total = buildout_costs + runway_costs
 
     return {"buildout": buildout_costs,
-            "runway_costs" :runway_costs, 
+            "runway_cost" :runway_costs, 
             "total": total}
 
 

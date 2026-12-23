@@ -1,5 +1,5 @@
 import pandas as pd
-
+import datetime as dt
 
 def load_template(template_id, case="base"):
     df = pd.read_csv("data/business_templates.csv")
@@ -39,6 +39,12 @@ def list_templates():
     return df[["template_id", "industry", "business_type"]].drop_duplicates() 
 
 
+def get_assumption(name):
+    df = pd.read_csv("data/assumptions.csv", parse_dates=["effective_date"])
+    rows = df[(df["name"] == name) & (df["effective_date"] <= pd.Timestamp(dt.date.today()))]
+    return float(rows.sort_values("effective_date")["value"].iloc[-1])
+
+
 if __name__ == "__main__":
     from src.mip_engine import monthly_payroll, break_even_units, capacity_check
 
@@ -59,3 +65,5 @@ if __name__ == "__main__":
     print(capacity_check(be_month, p["max_units_per_month"]))
 
     print(list_templates())
+
+    print(get_assumption("min_wage"))
