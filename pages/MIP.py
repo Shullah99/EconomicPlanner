@@ -26,13 +26,11 @@ else:
     template_id, case = "custom", "base"
     business = st.sidebar.text_input("Business name", "My business")
     unit = st.sidebar.text_input("What is one unit you sell?", "sale")
-    n_roles = st.sidebar.number_input("Number of staff roles", 0, 5, 0)
-    # CHANGED: no global burden box; each role has its own burden box below
-    custom_roles = [{"name": f"Role {i+1}", "hourly_wage": MIN_WAGE, "hours_per_week": 20.0,
-                     "headcount": 1, "burden_rate": 0.10} for i in range(n_roles)]
     t = {"unit_name": unit, "price_per_unit": 0.0, "variable_cost_per_unit": 0.0,
          "max_units_per_month": 100.0, "buildout_costs": 0.0, "fixed_monthly_other": 0.0,
-         "roles": custom_roles, "items": None}
+         "roles": [{"name": "Owner", "hourly_wage": 0.0, "hours_per_week": 40.0,
+                    "headcount": 1, "burden_rate": 0.0}],
+         "items": None}
 
 key = f"{template_id}_{case}"
 
@@ -56,30 +54,42 @@ runway_months = st.sidebar.slider("Months of runway", 0, 12, 6, key=f"{key}_runw
 
 
 # ---------- staff ----------
-st.sidebar.header("Edit staff")
+st.sidebar.header("Staff")
 roles = []
 for i, role in enumerate(t["roles"]):
     rk = f"{key}_role{i}"
-    wage = st.sidebar.number_input(f"{role['name']} hourly wage", value=float(role["hourly_wage"]), min_value=0.0, key=f"{rk}_wage")
-    hours = st.sidebar.number_input(f"{role['name']} hours per week", value=float(role["hours_per_week"]), min_value=0.0, key=f"{rk}_hours")
-    count = st.sidebar.number_input(f"{role['name']} headcount", value=int(role["headcount"]), min_value=0, step=1, key=f"{rk}_count")
-    burden = st.sidebar.number_input(f"{role['name']} burden rate", value=float(role.get("burden_rate", 0.0)),
+    label = "You (owner)" if i == 0 else role["name"]
+    wage = st.sidebar.number_input(f"{label}: hourly pay", value=float(role["hourly_wage"]), min_value=0.0, key=f"{rk}_wage",
+        help="Your own pay. Owners can pay themselves any amount. Employees must be paid at least the minimum wage." if i == 0 else None)
+    hours = st.sidebar.number_input(f"{label}: hours per week", value=float(role["hours_per_week"]), min_value=0.0, key=f"{rk}_hours")
+    count = 1 if i == 0 else st.sidebar.number_input(f"{label}: headcount", value=int(role["headcount"]), min_value=0, step=1, key=f"{rk}_count")
+    burden = st.sidebar.number_input(f"{label}: burden rate", value=float(role.get("burden_rate", 0.0)),
         min_value=0.0, max_value=0.5, step=0.005, format="%.3f", key=f"{rk}_burden",
-        help="Extra employer cost on top of wages (payroll taxes plus workers' comp) as a share of wages. 0.10 means 10%.")   # NEW
+        help="Extra cost on top of wages (taxes and insurance) as a share of wages. 0.10 means 10%.")
     roles.append({**role, "hourly_wage": wage, "hours_per_week": hours, "headcount": count, "burden_rate": burden})
 
-hire_one_time = st.sidebar.number_input("One-time cost of one added hire ($)", value=0.0, min_value=0.0, key=f"{key}_hireone",
-    help="Tools, a vehicle, or training for one more employee. A second delivery driver may need a second van.")   # NEW
+st.sidebar.subheader("Added employees")
+first = t["roles"][0]
+extra_n = st.sidebar.number_input("Number of added employees", value=0, min_value=0, step=1, key=f"{key}_extra_n")
+extra_wage = st.sidebar.number_input("Hourly wage", value=float(max(MIN_WAGE, first["hourly_wage"])), min_value=0.0, key=f"{key}_extra_wage")
+extra_hours = st.sidebar.number_input("Hours per week each", value=float(first["hours_per_week"]), min_value=0.0, key=f"{key}_extra_hours")
+extra_burden = st.sidebar.number_input("Burden rate", value=float(first["burden_rate"]) if first["burden_rate"] > 0 else 0.10,
+    min_value=0.0, max_value=0.5, step=0.005, format="%.3f", key=f"{key}_extra_burden")
+labor_one_time = st.sidebar.number_input("One-time cost per added employee ($)", value=0.0, min_value=0.0, key=f"{key}_labor_once",
+    help="Tools, equipment, or training for each employee you add, such as a second vehicle.")
+if extra_n > 0:
+    roles.append({"name": "Added employee", "hourly_wage": extra_wage, "hours_per_week": extra_hours,
+                  "headcount": int(extra_n), "burden_rate": extra_burden})
 
 try:
-    payroll = monthly_payroll(roles, 0.0, MIN_WAGE)
+    payroll = monthly_payroll(roles[:1], 0.0, 0.0) + monthly_payroll(roles[1:], 0.0, MIN_WAGE)
 except ValueError as e:
     st.error(str(e))
     st.stop()
 
 
 
-# ---------- NEW (item 1): capacity scales with staff hours ----------
+# ----------  capacity scales with staff hours ----------
 base_hours = sum(r["hours_per_week"] * r["headcount"] for r in t["roles"])
 cur_hours = sum(r["hours_per_week"] * r["headcount"] for r in roles)
 if mode == "Pre-built business" and base_hours > 0:
@@ -98,7 +108,7 @@ except ValueError:
     st.info("Enter a price above your variable cost in the sidebar to see results.")
     st.stop()
 
-cap = startup_capital(buildout, fixed_total, runway_months)
+cap = startup_capital(buildout + extra_n * labor_one_time, fixed_total, runway_months)
 
 
 
@@ -128,27 +138,8 @@ c4.metric("Yearly profit", f"${profit * 12:,.0f}")
 
 
 
-# ---------- payback, owner earnings, hire cost ----------
-owner_hours = st.sidebar.number_input("Your hours per week in the business", value=40.0, min_value=1.0, key=f"{key}_ownerhrs",
-    help="Used to work out profit per owner hour.")
-try:
-    payback_text = f"{payback_months(cap['total'], profit):.0f} months"
-except ValueError:
-    payback_text = "Not at this sales level"
-per_hour = owner_hourly_earnings(profit, owner_hours)
 
-d1, d2, d3 = st.columns(3)
-d1.metric("Payback time", payback_text, help="Months of profit needed to earn back your startup capital, at the expected sales level.")
-d2.metric("Profit per owner hour", f"${per_hour:,.2f}",
-    help="Profit left after all listed roles are paid, divided by your hours. If you fill one of the listed roles, add your own wage to this figure.")
-if roles:
-    r0 = roles[0]
-    hire = cost_per_added_hire(r0["hourly_wage"], r0["hours_per_week"], r0["burden_rate"], hire_one_time)
-    d3.metric(f"One more {r0['name']}", f"${hire['monthly_cost']:,.0f} / month",
-        help="Monthly cost of one added person in the first role, including employer taxes and insurance.")
-    if hire_one_time > 0:
-        d3.caption(f"Plus ${hire['one_time_cost']:,.0f} one time.")
-st.caption("Profit is after paying every listed role. If the owner fills a role, it's after the owner's pay.")
+st.caption("The first role is you, the owner. Profit is after paying every listed role, including your own pay.")
 
 
 
